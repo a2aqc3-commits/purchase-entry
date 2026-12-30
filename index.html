@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light only">
+<title>總務請購</title>
+<meta name="application-name" content="總務請購">
+<meta name="apple-mobile-web-app-title" content="總務請購">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1d3f7a">
+<link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f8; color: #1f2933; font: 1.0625rem/1.6 -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+  .hidden { display: none !important; }
+  main { max-width: 34rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  .top { display: flex; align-items: center; gap: .875rem; margin-bottom: 1rem; }
+  .top img { width: 4rem; height: 4rem; border-radius: .9rem; }
+  h1 { font-size: 1.375rem; line-height: 1.3; margin: 0; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: .375rem; margin-bottom: 1rem; }
+  .seg button { min-height: 2.875rem; border: 1px solid #b8c1cb; border-radius: .625rem; background: #fff; color: inherit; font: inherit; }
+  .seg button.on { background: #1d3f7a; color: #fff; border-color: #1d3f7a; font-weight: 600; }
+  .step { background: #fff; border: 1px solid #e3e7eb; border-radius: .875rem; padding: .875rem; margin-bottom: .75rem; }
+  .step b { display: block; } .step svg { display: block; width: 100%; max-width: 20rem; margin: .625rem auto 0; }
+  .btn { display: block; width: 100%; min-height: 3rem; padding: .7rem; border-radius: .625rem; background: #1d3f7a; color: #fff; text-align: center; text-decoration: none; font-weight: 600; }
+  .warn { background: #fdf3e1; color: #7a4b08; border-radius: .875rem; padding: .875rem; margin-bottom: 1rem; } .warn .btn { margin-top: .625rem; }
+  #load { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; background: #1d3f7a; color: #fff; }
+  #load img { width: 8rem; height: 8rem; border-radius: 1.75rem; } #load .btn { background: #fff; color: #1d3f7a; max-width: 18rem; }
+</style>
+</head>
+<body>
+<div id="load" class="hidden"><img src="icon-192.png" alt=""><div id="loadMsg" role="status">系統載入中…</div><a class="btn hidden" id="openBtn">按這裡打開</a></div>
+<main id="guide" class="hidden">
+  <div class="top"><img src="icon-192.png" alt=""><h1>把「總務請購」<br>放到桌面</h1></div>
+  <div class="warn hidden" id="lineBox"><b>現在是在 LINE 裡面打開，不能加到桌面</b>請先改用手機的瀏覽器打開這一頁。<a class="btn" id="outBtn">用瀏覽器打開</a>沒有反應時：按右上角或右下角的選單，選「使用預設瀏覽器開啟」。</div>
+  <div class="seg"><button data-k="ios">iPhone</button><button data-k="android">Android</button><button data-k="pc">電腦</button></div>
+  <div id="steps"></div>
+  <a class="btn" id="goBtn">不安裝，直接打開系統</a>
+</main>
+<script>
+  // 這一頁是公開的：不可以放公司資料、人名、密碼。只會轉到下面這一個固定網址
+  var APP = 'https://script.google.com/macros/s/AKfycbzTSIO-OCBl3fVDFcVWTwmqKhSpmTHZIjL3AswVvhTGBIx4M6G5mohomCUm_kyQEFYccQ/exec';
+  var $ = function (id) { return document.getElementById(id); }, ua = navigator.userAgent, q = new URLSearchParams(location.search);
+  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), line = /\bLine\//i.test(ua);
+  var alone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  $('openBtn').href = $('goBtn').href = APP;
+
+  function open() {
+    $('guide').classList.add('hidden'); $('load').classList.remove('hidden');
+    setTimeout(function () { $('loadMsg').textContent = '開啟得比較久'; $('openBtn').classList.remove('hidden'); }, 10000);
+    setTimeout(function () { location.replace(APP); }, 50);
+  }
+  // 從系統按「上一頁」回來時不會重新載入，直接給按鈕
+  addEventListener('pageshow', function (e) { if (e.persisted) { $('loadMsg').textContent = '總務請購'; $('openBtn').classList.remove('hidden'); } });
+
+  // 教學圖：灰框是手機或視窗，橘色圈是要按的地方
+  var T = function (x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.z || 15) + '" fill="' + (o.c || '#1f2933') + '" text-anchor="' + (o.a || 'middle') + '">' + s + '</text>'; };
+  var R = function (x, y, w, h, f, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 8) + '" fill="' + f + '"/>'; };
+  var ring = function (x, y, w, h) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12" fill="none" stroke="#f07a1a" stroke-width="4"/>'; };
+  var pic = function (s) { return '<svg viewBox="0 0 320 170" role="img" aria-hidden="true">' + R(1, 1, 318, 168, '#eef1f4', 14) + s + '</svg>'; };
+  var ico = function (x, y, n) { return '<image href="icon-192.png" x="' + x + '" y="' + y + '" width="' + n + '" height="' + n + '" style="clip-path:inset(0 round ' + n / 5 + 'px)"/>'; };
+  var share = function (x, y) { return '<g transform="translate(' + x + ' ' + y + ')" fill="none" stroke="#1f6feb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-6-4h-6v18h24V-4H6M0 6v-22M-6-10l6-6 6 6"/></g>'; };
+  var dots = function (x, y, across) { return [-8, 0, 8].map(function (d) { return '<circle cx="' + (across ? x + d : x) + '" cy="' + (across ? y : y + d) + '" r="3" fill="#1f2933"/>'; }).join(''); };
+  var menu = function (items, hit) { return items.map(function (s, i) { return R(50, 20 + i * 46, 220, 40, '#fff') + T(66, 45 + i * 46, s, { a: 'start' }) + (i === hit ? ring(48, 18 + i * 46, 224, 44) : ''); }).join(''); };
+  var home = pic(R(1, 1, 318, 168, '#8fb4d6', 14) + ico(128, 34, 64) + T(160, 120, '總務請購', { c: '#fff' }) + ring(116, 24, 88, 108));
+  var add = function (word) { return pic(R(30, 25, 260, 120, '#fff', 12) + ico(46, 58, 48) + T(108, 88, '總務請購', { a: 'start', z: 17 }) + T(256, 52, word, { c: '#1f6feb', z: 16 }) + ring(230, 32, 52, 30)); };
+  var STEPS = {
+    ios: [['用 Safari 打開這一頁，按「分享」按鈕', '在畫面最下方；找不到時先按「⋯」，再按「分享」。', pic(R(1, 120, 318, 49, '#fff', 14) + T(50, 151, '‹', { z: 26 }) + share(160, 146) + dots(270, 145, 1) + ring(136, 123, 48, 43))],
+      ['往下滑，按「加入主畫面」', '', pic(menu(['拷貝', '加入書籤', '加入主畫面　＋'], 2))],
+      ['名稱是「總務請購」，按右上角「新增」', '', add('新增')], ['以後從桌面點這個圖示，就會直接打開系統', '', home]],
+    android: [['用 Chrome 打開這一頁，按右上角「⋮」', '', pic(R(1, 1, 318, 48, '#fff', 14) + R(20, 12, 240, 26, '#e3e7eb', 13) + dots(292, 25) + ring(274, 5, 36, 40))],
+      ['按「加到主畫面」', '有些手機寫「新增至主畫面」或「安裝應用程式」。', pic(menu(['新分頁', '下載內容', '加到主畫面'], 2))],
+      ['名稱是「總務請購」，按「新增」', '手機再詢問一次時，再按一次「新增」。', add('新增')], ['以後從桌面點這個圖示，就會直接打開系統', '', home]],
+    pc: [['用 Chrome 打開這一頁，按右上角「⋮」', '', pic(R(1, 1, 318, 48, '#fff', 14) + R(20, 12, 240, 26, '#e3e7eb', 13) + dots(292, 25) + ring(274, 5, 36, 40))],
+      ['選「投放、儲存與分享」→「建立捷徑」', 'Edge：選「更多工具」→「釘選到工作列」，或把網址列左邊的圖示拖到桌面。', pic(menu(['書籤和清單', '投放、儲存與分享　›', '建立捷徑…'], 2))],
+      ['名稱是「總務請購」，按「建立」', '', add('建立')], ['以後點兩下桌面的圖示，就會打開系統', '', home]]
+  };
+  function show(k) {
+    document.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.k === k); });
+    $('steps').innerHTML = STEPS[k].map(function (s, i) { return '<div class="step"><b>' + (i + 1) + '. ' + s[0] + '</b>' + s[1] + s[2] + '</div>'; }).join('');
+  }
+  if (!line && (alone || q.has('open'))) open();
+  else {
+    $('guide').classList.remove('hidden');
+    document.querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { show(b.dataset.k); }; });
+    show(ios ? 'ios' : android ? 'android' : 'pc');
+    if (line) { $('lineBox').classList.remove('hidden'); $('outBtn').href = location.pathname + '?openExternalBrowser=1'; }
+    // 加到桌面時存的是目前網址：Android、電腦先換成 ?open=1，從桌面打開才會直接進系統（iPhone 用獨立視窗判斷）
+    else if (!ios) history.replaceState(null, '', location.pathname + '?open=1');
+  }
+</script>
+</body>
+</html>
